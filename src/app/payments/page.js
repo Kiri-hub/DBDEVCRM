@@ -53,8 +53,12 @@ export default function PaymentsPage() {
     setEditingId(payment.id);
     setCost(String(payment.cost));
     setFirstPaymentDate(String(payment.firstPaymentDate).slice(0, 10));
-    setPeriodStart(payment.periodStart ? String(payment.periodStart).slice(0, 10) : "");
-    setPeriodEnd(payment.periodEnd ? String(payment.periodEnd).slice(0, 10) : "");
+    setPeriodStart(
+      payment.periodStart ? String(payment.periodStart).slice(0, 10) : ""
+    );
+    setPeriodEnd(
+      payment.periodEnd ? String(payment.periodEnd).slice(0, 10) : ""
+    );
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -202,6 +206,7 @@ export default function PaymentsPage() {
   return (
     <main className="simple-page">
       <h1>Оплати</h1>
+
       <p className="sub">
         Управління платежами та історією оплат учнів.
       </p>
@@ -233,7 +238,9 @@ export default function PaymentsPage() {
                 <input
                   type="date"
                   value={firstPaymentDate}
-                  onChange={(event) => setFirstPaymentDate(event.target.value)}
+                  onChange={(event) =>
+                    setFirstPaymentDate(event.target.value)
+                  }
                   required
                   style={inputStyle}
                 />
@@ -295,8 +302,20 @@ export default function PaymentsPage() {
         </div>
       )}
 
-      <div className="table-wrap">
-        <table>
+      <div className="table-wrap payments-table">
+        <table style={tableStyle}>
+          <colgroup>
+            <col style={{ width: 55 }} />
+            <col style={{ width: 230 }} />
+            <col style={{ width: 190 }} />
+            <col style={{ width: 230 }} />
+            <col style={{ width: 125 }} />
+            <col style={{ width: 135 }} />
+            <col style={{ width: 140 }} />
+            <col style={{ width: 130 }} />
+            <col style={{ width: 190 }} />
+          </colgroup>
+
           <thead>
             <tr>
               <th>ID</th>
@@ -307,7 +326,7 @@ export default function PaymentsPage() {
               <th>Період</th>
               <th>Дата оплати</th>
               <th>Статус</th>
-              <th>Дії</th>
+              <th style={actionsColumnStyle}>Дії</th>
             </tr>
           </thead>
 
@@ -324,20 +343,34 @@ export default function PaymentsPage() {
               payments.map((payment) => (
                 <tr key={payment.id}>
                   <td>{payment.id}</td>
-                  <td>{payment.studentName}</td>
-                  <td>{payment.subscriptionName}</td>
-                  <td>{payment.coachName}</td>
+
+                  <td style={textCellStyle}>
+                    {payment.studentName}
+                  </td>
+
+                  <td style={textCellStyle}>
+                    {payment.subscriptionName}
+                  </td>
+
+                  <td style={textCellStyle}>
+                    {payment.coachName}
+                  </td>
+
                   <td>{formatMoney(payment.cost)}</td>
+
                   <td>
                     {formatDate(payment.periodStart)}
                     <br />
                     {formatDate(payment.periodEnd)}
                   </td>
+
                   <td>{formatDate(payment.paidAt)}</td>
+
                   <td>{getStatusLabel(payment.status)}</td>
-                  <td>
+
+                  <td style={actionsColumnStyle}>
                     {payment.status !== "cancelled" && (
-                      <div style={actionsStyle}>
+                      <div style={paymentActionsStyle}>
                         {payment.status === "unpaid" && (
                           <button
                             type="button"
@@ -404,6 +437,36 @@ const actionsStyle = {
   flexWrap: "wrap",
 };
 
+const paymentActionsStyle = {
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "flex-start",
+  gap: 8,
+  width: "100%",
+};
+
+const tableStyle = {
+  width: "100%",
+  minWidth: 1425,
+  tableLayout: "fixed",
+  borderCollapse: "collapse",
+};
+
+const textCellStyle = {
+  whiteSpace: "normal",
+  overflowWrap: "anywhere",
+  wordBreak: "normal",
+  lineHeight: 1.4,
+  verticalAlign: "middle",
+};
+
+const actionsColumnStyle = {
+  width: 190,
+  minWidth: 190,
+  whiteSpace: "normal",
+  verticalAlign: "middle",
+};
+
 const buttonStyle = {
   padding: "11px 18px",
   border: "none",
@@ -421,6 +484,8 @@ const secondaryButtonStyle = {
   background: "#ffffff",
   color: "#1e293b",
   cursor: "pointer",
+  minWidth: 145,
+  whiteSpace: "nowrap",
 };
 
 const dangerButtonStyle = {
@@ -430,6 +495,8 @@ const dangerButtonStyle = {
   background: "#fff1f2",
   color: "#b91c1c",
   cursor: "pointer",
+  minWidth: 145,
+  whiteSpace: "nowrap",
 };
 
 const successButtonStyle = {
@@ -439,4 +506,6 @@ const successButtonStyle = {
   background: "#f0fdf4",
   color: "#166534",
   cursor: "pointer",
+  minWidth: 170,
+  whiteSpace: "nowrap",
 };

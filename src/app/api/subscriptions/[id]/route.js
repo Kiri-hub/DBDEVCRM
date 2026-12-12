@@ -68,6 +68,17 @@ export async function PATCH(request, { params }) {
       changes.price = price.toFixed(2);
     }
 
+    if (Object.hasOwn(body, "isGroup")) {
+      if (typeof body.isGroup !== "boolean") {
+        return NextResponse.json(
+          { error: "Некоректний тип абонемента." },
+          { status: 400 }
+        );
+      }
+
+      changes.isGroup = body.isGroup;
+    }
+
     if (Object.keys(changes).length === 0) {
       return NextResponse.json(
         { error: "Немає даних для оновлення." },
@@ -84,6 +95,7 @@ export async function PATCH(request, { params }) {
         ? changes.description
         : subscription.description,
       price: changes.price ?? subscription.price,
+      isGroup: changes.isGroup ?? subscription.isGroup,
     });
   } catch (error) {
     console.error(error);

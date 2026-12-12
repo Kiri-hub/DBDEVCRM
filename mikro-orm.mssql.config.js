@@ -1,5 +1,6 @@
 import { config as loadEnv } from 'dotenv';
 import { defineConfig } from '@mikro-orm/mssql';
+import { Migrator } from '@mikro-orm/migrations';
 import { entities } from './entities.ts';
 
 loadEnv({ path: '.env.local', quiet: true });
@@ -13,6 +14,11 @@ export default defineConfig({
   schema: 'dbo',
   driverOptions: { options: { encrypt: true, trustServerCertificate: true } },
   entities,
+  extensions: [Migrator],
   discovery: { warnWhenNoEntities: false },
   schemaGenerator: { ignoreRoutines: true },
+  migrations: {
+    path: './migrations',
+    pathTs: './migrations',
+  },
 });

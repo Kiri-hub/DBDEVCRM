@@ -8,6 +8,7 @@ export default function SubscriptionsPage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
+  const [isGroup, setIsGroup] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -42,6 +43,7 @@ export default function SubscriptionsPage() {
     setName("");
     setDescription("");
     setPrice("");
+    setIsGroup(false);
     setEditingId(null);
   }
 
@@ -66,6 +68,7 @@ export default function SubscriptionsPage() {
             name,
             description,
             price,
+            isGroup,
           }),
         }
       );
@@ -96,6 +99,7 @@ export default function SubscriptionsPage() {
     setName(subscription.name);
     setDescription(subscription.description || "");
     setPrice(String(subscription.price));
+    setIsGroup(Boolean(subscription.isGroup));
     setError("");
     setSuccess("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -151,7 +155,7 @@ export default function SubscriptionsPage() {
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 maxLength={150}
-                placeholder="Наприклад, Групові заняття"
+                placeholder="Наприклад, Група (А1)"
                 required
                 style={inputStyle}
               />
@@ -181,6 +185,15 @@ export default function SubscriptionsPage() {
                 placeholder="Опис абонемента (необов'язково)"
                 style={{ ...inputStyle, resize: "vertical" }}
               />
+            </label>
+
+            <label style={checkboxStyle}>
+              <input
+                type="checkbox"
+                checked={isGroup}
+                onChange={(event) => setIsGroup(event.target.checked)}
+              />
+              <span>Груповий абонемент</span>
             </label>
           </div>
 
@@ -224,6 +237,7 @@ export default function SubscriptionsPage() {
             <tr>
               <th>ID</th>
               <th>Назва</th>
+              <th>Тип</th>
               <th>Опис</th>
               <th>Вартість</th>
               <th>Дії</th>
@@ -233,17 +247,20 @@ export default function SubscriptionsPage() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={5}>Завантаження...</td>
+                <td colSpan={6}>Завантаження...</td>
               </tr>
             ) : subscriptions.length === 0 ? (
               <tr>
-                <td colSpan={5}>Абонементів поки немає.</td>
+                <td colSpan={6}>Абонементів поки немає.</td>
               </tr>
             ) : (
               subscriptions.map((subscription) => (
                 <tr key={subscription.id}>
                   <td>{subscription.id}</td>
                   <td>{subscription.name}</td>
+                  <td>
+                    {subscription.isGroup ? "Груповий" : "Індивідуальний"}
+                  </td>
                   <td>{subscription.description || "—"}</td>
                   <td>{Number(subscription.price).toFixed(2)} ₴</td>
                   <td>
@@ -285,6 +302,14 @@ const fieldStyle = {
   display: "flex",
   flexDirection: "column",
   gap: 8,
+};
+
+const checkboxStyle = {
+  display: "flex",
+  alignItems: "center",
+  gap: 10,
+  cursor: "pointer",
+  gridColumn: "1 / -1",
 };
 
 const inputStyle = {

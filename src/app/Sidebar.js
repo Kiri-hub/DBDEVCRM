@@ -8,6 +8,7 @@ const links = [
   { href: "/", label: "Огляд" },
   { href: "/students", label: "Учні" },
   { href: "/coaches", label: "Тренери" },
+  { href: "/groups", label: "Групи" },
   { href: "/subscriptions", label: "Абонементи" },
   { href: "/student-subscriptions", label: "Призначення" },
   { href: "/payments", label: "Оплати" },
@@ -25,7 +26,10 @@ export default function Sidebar() {
 
       <nav>
         {links.map((link) => {
-          const active = pathname === link.href;
+          const active =
+            link.href === "/"
+              ? pathname === "/"
+              : pathname.startsWith(link.href);
 
           return (
             <Link

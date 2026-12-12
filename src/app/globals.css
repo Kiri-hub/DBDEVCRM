@@ -59,7 +59,7 @@ body {
 
 .content {
   padding: 28px 38px;
-  max-width: 1400px;
+  max-width: 1800px;
   width: 100%;
   min-width: 0;
   margin: 0 auto;
@@ -158,7 +158,7 @@ body {
 }
 
 .simple-page {
-  max-width: 1200px;
+  max-width: 1700px;
   width: 100%;
   margin: 0 auto;
   padding: 0 25px 40px;
@@ -185,7 +185,6 @@ body {
 
 .table-wrap table {
   width: 100%;
-  min-width: 1250px;
   border-collapse: collapse;
 }
 
@@ -202,25 +201,29 @@ body {
   color: #657089;
 }
 
-.table-wrap th:last-child,
-.table-wrap td:last-child {
+.empty {
+  padding: 20px;
+  color: #7b8497;
+}
+
+.table-wrap.payments-table table {
+  min-width: 1250px;
+}
+
+.payments-table th:last-child,
+.payments-table td:last-child {
   min-width: 280px;
 }
 
-.table-wrap td:last-child > div {
+.payments-table td:last-child > div {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.table-wrap td:last-child button {
+.payments-table td:last-child button {
   white-space: nowrap;
   flex-shrink: 0;
-}
-
-.empty {
-  padding: 20px;
-  color: #7b8497;
 }
 
 @media (max-width: 850px) {

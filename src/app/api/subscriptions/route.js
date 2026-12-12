@@ -20,6 +20,7 @@ export async function GET() {
         name: subscription.name,
         description: subscription.description,
         price: subscription.price,
+        isGroup: subscription.isGroup,
       }))
     );
   } catch (error) {
@@ -38,6 +39,7 @@ export async function POST(request) {
     const name = body.name?.trim();
     const description = body.description?.trim() || null;
     const price = Number(body.price);
+    const isGroup = body.isGroup ?? false;
 
     if (!name || name.length > 150) {
       return NextResponse.json(
@@ -60,12 +62,20 @@ export async function POST(request) {
       );
     }
 
+    if (typeof isGroup !== "boolean") {
+      return NextResponse.json(
+        { error: "Некоректний тип абонемента." },
+        { status: 400 }
+      );
+    }
+
     const em = await getEntityManager();
 
     const subscription = em.create("Subscription", {
       name,
       description,
       price: price.toFixed(2),
+      isGroup,
     });
 
     await em.flush();
@@ -76,6 +86,7 @@ export async function POST(request) {
         name: subscription.name,
         description: subscription.description,
         price: subscription.price,
+        isGroup: subscription.isGroup,
       },
       { status: 201 }
     );

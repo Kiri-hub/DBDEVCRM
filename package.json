@@ -11,6 +11,7 @@
   "dependencies": {
     "@mikro-orm/core": "7.2.13",
     "@mikro-orm/entity-generator": "7.2.13",
+    "@mikro-orm/migrations": "^7.2.13",
     "@mikro-orm/mssql": "7.2.13",
     "dotenv": "^18.0.10",
     "next": "16.5.0",
