@@ -1,0 +1,26 @@
+{
+  "name": "micschess-management",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@mikro-orm/core": "7.2.13",
+    "@mikro-orm/entity-generator": "7.2.13",
+    "@mikro-orm/mssql": "7.2.13",
+    "dotenv": "^18.0.10",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@mikro-orm/cli": "7.2.13",
+    "eslint": "^10.0.0",
+    "eslint-config-next": "16.5.0",
+    "tsx": "^4.20.0"
+  }
+}
