@@ -10,6 +10,8 @@ export default function StudentDetailsPage() {
   const id = params.id;
 
   const [data, setData] = useState(null);
+  const [debt, setDebt] = useState(null);
+  const [debtError, setDebtError] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -24,6 +26,21 @@ export default function StudentDetailsPage() {
         }
 
         setData(result);
+
+        try {
+          const debtResponse = await fetch(`/api/students/${id}/debt`);
+          const debtResult = await debtResponse.json();
+
+          if (!debtResponse.ok) {
+            throw new Error(
+              debtResult.error || "Не вдалося завантажити заборгованість."
+            );
+          }
+
+          setDebt(Number(debtResult.debt));
+        } catch (err) {
+          setDebtError(err.message);
+        }
       } catch (err) {
         setError(err.message);
       } finally {
@@ -84,6 +101,29 @@ export default function StudentDetailsPage() {
           <div style={statLabel}>Платежі</div>
           <div style={statValue}>
             {data.statistics.paymentsCount}
+          </div>
+        </div>
+
+        <div className="notice" style={statCard}>
+          <div style={statLabel}>Заборгованість</div>
+          <div
+            style={{
+              ...statValue,
+              color: debtError
+                ? "#64748b"
+                : debt > 0
+                  ? "#dc2626"
+                  : "#15803d",
+            }}
+          >
+            {debtError
+              ? "Недоступно"
+              : debt === null
+                ? "Завантаження..."
+                : `${debt.toLocaleString("uk-UA", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })} грн`}
           </div>
         </div>
       </section>
