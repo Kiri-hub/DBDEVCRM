@@ -4,10 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 function formatMoney(value) {
-  return `${Number(value || 0).toLocaleString("uk-UA", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })} ₴`;
+  return `${Math.round(Number(value || 0)).toLocaleString("uk-UA")} ₴`;
 }
 
 function formatDate(value) {
@@ -59,6 +56,15 @@ const filterButtonStyle = (active) => ({
   whiteSpace: "nowrap",
 });
 
+const dateInputStyle = {
+  padding: "9px 11px",
+  border: "1px solid #d1d5db",
+  borderRadius: 8,
+  background: "#ffffff",
+  color: "#334155",
+  fontSize: 14,
+};
+
 function getCategoryLabel(category) {
   if (category === "paid") return "Оплачено";
   if (category === "overdue") return "Просрочено";
@@ -100,6 +106,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("current");
+  const [selectedDate, setSelectedDate] = useState("");
 
   useEffect(() => {
     async function loadDashboard() {
@@ -138,6 +145,28 @@ export default function Home() {
       (payment) => payment.category === filter
     );
   }, [stats, filter]);
+
+  const evaluationDate = selectedDate || stats?.today || "";
+
+  const overdueOnDatePayments = useMemo(() => {
+    if (!stats?.payments || !evaluationDate) return [];
+
+    return stats.payments
+      .filter((payment) => {
+        const status = String(payment.status).toLowerCase();
+
+        if (status !== "unpaid") return false;
+        if (!payment.dueDate) return false;
+
+        return payment.dueDate <= evaluationDate;
+      })
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  }, [stats, evaluationDate]);
+
+  const overdueOnDateAmount = overdueOnDatePayments.reduce(
+    (total, payment) => total + Number(payment.cost || 0),
+    0
+  );
 
   if (loading) {
     return (
@@ -239,6 +268,102 @@ export default function Home() {
           tone="red"
           description={`${stats.overdueCount} платежів`}
         />
+      </div>
+
+      <h3 className="section-title">
+        Прострочені платежі на конкретну дату
+      </h3>
+
+      <div
+        className="notice"
+        style={{
+          marginBottom: 20,
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 16,
+          alignItems: "end",
+        }}
+      >
+        <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          <span>Перевірити заборгованість станом на дату</span>
+          <input
+            type="date"
+            value={evaluationDate}
+            onChange={(event) => setSelectedDate(event.target.value)}
+            style={dateInputStyle}
+          />
+        </label>
+
+        <button
+          type="button"
+          onClick={() => setSelectedDate(stats.today)}
+          style={filterButtonStyle(false)}
+        >
+          Сьогодні
+        </button>
+
+        <div style={{ marginLeft: "auto" }}>
+          <div style={{ color: "#64748b", fontSize: 13 }}>
+            Прострочена заборгованість на {formatDate(evaluationDate)}
+          </div>
+          <strong style={{ fontSize: 23 }}>
+            {formatMoney(overdueOnDateAmount)}
+          </strong>
+          <div style={{ color: "#64748b", fontSize: 13 }}>
+            {overdueOnDatePayments.length} платежів
+          </div>
+        </div>
+      </div>
+
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Учень</th>
+              <th>Абонемент</th>
+              <th>Тренер</th>
+              <th>Сума</th>
+              <th>Дата платежу</th>
+              <th>Статус на вибрану дату</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {overdueOnDatePayments.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="empty">
+                  На вибрану дату прострочених платежів немає.
+                </td>
+              </tr>
+            ) : (
+              overdueOnDatePayments.map((payment) => (
+                <tr key={payment.id}>
+                  <td>{payment.id}</td>
+                  <td>{payment.studentName}</td>
+                  <td>{payment.subscriptionName}</td>
+                  <td>{payment.coachName}</td>
+                  <td>{formatMoney(payment.cost)}</td>
+                  <td>{formatDate(payment.dueDate)}</td>
+                  <td>
+                    <span
+                      style={{
+                        ...getCategoryStyle("overdue"),
+                        display: "inline-block",
+                        padding: "6px 9px",
+                        borderRadius: 7,
+                        fontSize: 12,
+                        fontWeight: 600,
+                      }}
+                    >
+                      Прострочено
+                    </span>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
       </div>
 
       <h3 className="section-title">

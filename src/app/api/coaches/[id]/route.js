@@ -1,8 +1,76 @@
 
 import { NextResponse } from "next/server";
 import { getEntityManager } from "../../../../lib/db/mikro-orm.js";
+import { StudentSubscription } from "../../../../entities-mssql/StudentSubscription";
 
 export const dynamic = "force-dynamic";
+
+export async function GET(request, { params }) {
+  try {
+    const { id: rawId } = await params;
+    const id = Number(rawId);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return NextResponse.json(
+        { error: "Некоректний ID тренера." },
+        { status: 400 }
+      );
+    }
+
+    const em = await getEntityManager();
+    const coach = await em.findOne("Coach", { id });
+
+    if (!coach) {
+      return NextResponse.json(
+        { error: "Тренера не знайдено." },
+        { status: 404 }
+      );
+    }
+
+    const assignments = await em
+      .createQueryBuilder(StudentSubscription, "ss")
+      .select([
+        "ss.id as assignmentId",
+        "s.id as studentId",
+        "s.fullName as studentFullName",
+        "sub.id as subscriptionId",
+        "sub.name as subscriptionName",
+        "sub.price as subscriptionPrice",
+        "sub.isGroup as subscriptionIsGroup",
+      ])
+      .join("ss.student", "s")
+      .join("ss.subscription", "sub")
+      .where({ "ss.coach": id })
+      .orderBy({
+        "s.fullName": "ASC",
+        "sub.name": "ASC",
+      })
+      .execute("all");
+
+    const uniqueStudents = new Set(
+      assignments.map((assignment) => assignment.studentId)
+    );
+
+    return NextResponse.json({
+      coach: {
+        id: coach.id,
+        fullName: coach.fullName,
+        elo: coach.elo,
+      },
+      statistics: {
+        assignmentsCount: assignments.length,
+        uniqueStudentsCount: uniqueStudents.size,
+      },
+      assignments,
+    });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json(
+      { error: "Не вдалося завантажити інформацію про тренера." },
+      { status: 500 }
+    );
+  }
+}
 
 export async function PATCH(request, { params }) {
   try {

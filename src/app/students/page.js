@@ -1,6 +1,5 @@
-
 "use client";
-
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 export default function StudentsPage() {
@@ -245,6 +244,19 @@ export default function StudentsPage() {
                   </td>
                   <td>
                     <div style={actionsStyle}>
+                      <Link
+                        href={`/students/${student.id}`}
+                        style={{
+                          padding: "7px 11px",
+                          border: "1px solid #bfdbfe",
+                          borderRadius: 7,
+                          background: "#eff6ff",
+                          color: "#1d4ed8",
+                          textDecoration: "none",
+                        }}
+                      >
+                        Детальніше
+                      </Link>
                       <button
                         type="button"
                         onClick={() => startEditing(student)}

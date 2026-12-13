@@ -1,6 +1,7 @@
 
 import { NextResponse } from "next/server";
 import { getEntityManager } from "../../../lib/db/mikro-orm.js";
+import { Payment } from "../../../entities-mssql/Payment";
 
 export const dynamic = "force-dynamic";
 
@@ -72,46 +73,55 @@ export async function GET() {
       em.count("Coach", {}),
       em.count("Subscription", {}),
       em.count("StudentSubscription", {}),
-      em.find("Payment", {}, { orderBy: { id: "DESC" } }),
+      em
+        .createQueryBuilder(Payment, "p")
+        .select([
+          "p.id as id",
+          "p.cost as cost",
+          "p.firstPaymentDate as firstPaymentDate",
+          "p.periodStart as periodStart",
+          "p.periodEnd as periodEnd",
+          "p.paidAt as paidAt",
+          "p.status as status",
+          "s.fullName as studentName",
+          "sub.name as subscriptionName",
+          "coach.fullName as coachName",
+        ])
+        .join("p.studentSubscription", "ss")
+        .join("ss.student", "s")
+        .join("ss.subscription", "sub")
+        .join("ss.coach", "coach")
+        .orderBy({ "p.id": "DESC" })
+        .execute("all"),
     ]);
 
     const today = getTodayKyiv();
     const currentMonth = today.slice(0, 7);
 
-    const paymentRows = await Promise.all(
-      payments.map(async (payment) => {
-        const assignment = await payment.studentSubscription.load();
+    const paymentRows = payments.map((payment) => {
+      const periodStart = dateToString(payment.periodStart);
+      const periodEnd = dateToString(payment.periodEnd);
+      const dueDate = addDays(dateToString(payment.periodStart), 1);
 
-        const [student, subscription, coach] = await Promise.all([
-          assignment.student.load(),
-          assignment.subscription.load(),
-          assignment.coach.load(),
-        ]);
+      const row = {
+        id: payment.id,
+        studentName: payment.studentName,
+        subscriptionName: payment.subscriptionName,
+        coachName: payment.coachName,
+        cost: Number(payment.cost),
+        firstPaymentDate: dateToString(payment.firstPaymentDate),
+        periodStart,
+        periodEnd,
+        dueDate,
+        paidAt: dateToString(payment.paidAt),
+        status: String(payment.status).toLowerCase(),
+      };
 
-        const periodStart = dateToString(payment.periodStart);
-        const periodEnd = dateToString(payment.periodEnd);
-        const dueDate = addDays(periodEnd, 1);
-
-        const row = {
-          id: payment.id,
-          studentName: student.fullName,
-          subscriptionName: subscription.name,
-          coachName: coach.fullName,
-          cost: Number(payment.cost),
-          firstPaymentDate: dateToString(payment.firstPaymentDate),
-          periodStart,
-          periodEnd,
-          dueDate,
-          paidAt: dateToString(payment.paidAt),
-          status: String(payment.status).toLowerCase(),
-        };
-
-        return {
-          ...row,
-          category: getPaymentCategory(row, today),
-        };
-      })
-    );
+      return {
+        ...row,
+        category: getPaymentCategory(row, today),
+      };
+    });
 
     const paidThisMonth = paymentRows.filter(
       (payment) =>

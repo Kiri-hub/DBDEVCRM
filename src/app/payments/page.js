@@ -191,10 +191,7 @@ export default function PaymentsPage() {
   }
 
   function formatMoney(value) {
-    return `${Number(value || 0).toLocaleString("uk-UA", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })} ₴`;
+    return `${Math.round(Number(value || 0)).toLocaleString("uk-UA")} ₴`;
   }
 
   function getStatusLabel(value) {
